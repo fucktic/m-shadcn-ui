@@ -1,0 +1,295 @@
+/**
+ * Material Design 3 取向 + Tailwind v4 @theme
+ *
+ * 引用方在项目中**只改一个变量**即同步整套辅色/容器/对比色：
+ *   :root { --m-primary-seed: oklch(0.5 0.19 250); }   或  #6366f1 等可解析的 <color>
+ * 明/暗、on-primary、primary-container、secondary/tertiary 点色由
+ *   oklch(from …) 与 color-mix(in oklch, …) 计算（与 M3 角色一致方向，为浏览器级简便近似，非 MCT 1:1）。
+ * 可选手动覆盖：--m-on-primary-override, --m-on-primary-container-override 等（见下）。
+ */
+:root {
+  color-scheme: light;
+
+  /* —— 中性面（不随主色大改，保持阅读性）—— */
+  --m-surface: oklch(0.99 0.005 95);
+  --m-on-surface: oklch(0.2 0.02 260);
+  --m-surface-container: oklch(0.96 0.01 95);
+  --m-surface-container-high: oklch(0.94 0.012 95);
+
+  /* —— 品牌主色：引用方**仅须覆盖** --m-primary-seed —— */
+  --m-primary-seed: oklch(0.45 0.2 255);
+  --m-primary: var(--m-primary-seed);
+  /* 全页极浅主色染（M3 surface tint 概念） */
+  --m-surface-tint: color-mix(
+    in oklch,
+    var(--m-surface) 92%,
+    var(--m-primary) 8%
+  );
+
+  /* on-primary：亮底深字/暗面模式由 .dark 覆写；可用 override 手调对比度 */
+  --m-on-primary: var(
+    --m-on-primary-override,
+    oklch(from var(--m-primary) 0.99 min(0.12, c) h)
+  );
+  /* primary container & on：M3 角色近似 */
+  --m-primary-container: color-mix(in oklch, var(--m-primary) 14%, var(--m-surface));
+  --m-on-primary-container: var(
+    --m-on-primary-container-override,
+    oklch(from var(--m-primary) 0.3 min(0.11, c) h)
+  );
+
+  /* 辅色 / 第二点缀（同色相减饱和 / 转色相，单品牌色下的 M3 风格层次） */
+  --m-secondary: oklch(from var(--m-primary) 0.5 min(0.11, c) h);
+  --m-on-secondary: var(
+    --m-on-secondary-override,
+    oklch(from var(--m-secondary) 0.99 min(0.1, c) h)
+  );
+  /* tertiary：同 family 上轻微色相偏移（HCT 简化为 hue+n） */
+  --m-tertiary: oklch(
+    from var(--m-primary) 0.57 min(0.12, c) calc(h + 52deg)
+  );
+  --m-on-tertiary: var(
+    --m-on-tertiary-override,
+    oklch(from var(--m-tertiary) 0.99 min(0.1, c) h)
+  );
+
+  --m-outline: color-mix(
+    in oklch,
+    var(--m-on-surface) 78%,
+    var(--m-primary) 10%
+  );
+  --m-shadow: 0 1px 2px color-mix(in oklch, var(--m-on-surface) 6%, black),
+    0 1px 3px 1px color-mix(in oklch, var(--m-on-surface) 8%, black);
+  --m-elevated: 0 1px 2px color-mix(in oklch, var(--m-on-surface) 10%, black),
+    0 2px 6px 2px color-mix(in oklch, var(--m-on-surface) 10%, black);
+  --m-focus-ring: 0 0 0 3px color-mix(in oklch, var(--m-primary) 25%, transparent);
+
+  --m-state-hover: color-mix(in oklch, var(--m-on-surface) 8%, transparent);
+  --m-state-focus: color-mix(in oklch, var(--m-on-surface) 12%, transparent);
+  --m-state-pressed: color-mix(in oklch, var(--m-on-surface) 12%, transparent);
+  --m-ripple: var(--m-state-pressed);
+
+  /* —— 映射到 shadcn 语义，便于 @theme / 组件原语 —— */
+  --background: var(--m-surface);
+  --foreground: var(--m-on-surface);
+  --card: var(--m-surface-container);
+  --card-foreground: var(--m-on-surface);
+  --popover: var(--m-surface);
+  --popover-foreground: var(--m-on-surface);
+  --primary: var(--m-primary);
+  --primary-foreground: var(--m-on-primary);
+  /* 组件库「中性次要按钮」：浅表面；品牌辅色用 bg-m-secondary / m-tertiary 等 */
+  --secondary: var(--m-surface-container-high);
+  --secondary-foreground: var(--m-on-surface);
+  --muted: var(--m-surface-container);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--m-on-surface) 45%,
+    var(--m-primary) 4%
+  );
+  --accent: var(--m-primary-container);
+  --accent-foreground: var(--m-on-primary-container);
+  --destructive: oklch(0.55 0.22 25);
+  /* MAlert：成/警态的纯色（边框、图标、透明底用同一色相） */
+  --m-state-success: oklch(0.5 0.15 150);
+  --m-state-warning: oklch(0.7 0.16 80);
+  --border: color-mix(in oklch, var(--m-outline) 50%, transparent);
+  --input: color-mix(in oklch, var(--m-outline) 60%, transparent);
+  --ring: color-mix(in oklch, var(--m-primary) 50%, white);
+  --radius: 0.75rem;
+}
+
+/* 暗色：同一 seed 抬高明度、反转 on-primary，以贴近 M3 暗色面 + 亮色主按钮 */
+.dark {
+  color-scheme: dark;
+
+  --m-surface: oklch(0.15 0.02 260);
+  --m-on-surface: oklch(0.94 0.01 95);
+  --m-surface-container: oklch(0.2 0.02 260);
+  --m-surface-container-high: oklch(0.24 0.02 260);
+  --m-surface-tint: color-mix(
+    in oklch,
+    var(--m-surface) 94%,
+    var(--m-primary) 6%
+  );
+
+  /* 主色在暗面略提亮，与 M3 常见观感一致；仍从同一 seed 派生 */
+  --m-primary: oklch(from var(--m-primary-seed) 0.8 min(0.19, c) h);
+  --m-on-primary: var(
+    --m-on-primary-override,
+    oklch(from var(--m-primary) 0.2 min(0.1, c) h)
+  );
+  --m-primary-container: color-mix(
+    in oklch,
+    var(--m-primary) 20%,
+    var(--m-surface)
+  );
+  --m-on-primary-container: var(
+    --m-on-primary-container-override,
+    oklch(from var(--m-primary) 0.9 min(0.05, c) h)
+  );
+
+  --m-secondary: oklch(from var(--m-primary) 0.55 min(0.12, c) h);
+  --m-on-secondary: var(
+    --m-on-secondary-override,
+    oklch(from var(--m-secondary) 0.14 min(0.08, c) h)
+  );
+  --m-tertiary: oklch(
+    from var(--m-primary) 0.7 min(0.14, c) calc(h + 52deg)
+  );
+  --m-on-tertiary: var(
+    --m-on-tertiary-override,
+    oklch(from var(--m-tertiary) 0.16 min(0.08, c) h)
+  );
+
+  --m-outline: color-mix(
+    in oklch,
+    var(--m-on-surface) 20%,
+    var(--m-primary) 20%
+  );
+  --m-shadow: 0 1px 2px oklch(0 0 0 / 0.35),
+    0 1px 3px 1px oklch(0 0 0 / 0.24);
+  --m-elevated: 0 1px 2px oklch(0 0 0 / 0.2), 0 2px 6px 2px oklch(0 0 0 / 0.28);
+  --m-focus-ring: 0 0 0 3px color-mix(in oklch, var(--m-primary) 35%, transparent);
+
+  --m-state-hover: oklch(1 0 0 / 0.08);
+  --m-state-focus: oklch(1 0 0 / 0.12);
+  --m-state-pressed: oklch(1 0 0 / 0.12);
+  --m-ripple: var(--m-state-pressed);
+
+  --background: var(--m-surface);
+  --foreground: var(--m-on-surface);
+  --card: var(--m-surface-container);
+  --card-foreground: var(--m-on-surface);
+  --popover: var(--m-surface);
+  --popover-foreground: var(--m-on-surface);
+  --primary: var(--m-primary);
+  --primary-foreground: var(--m-on-primary);
+  --secondary: var(--m-surface-container-high);
+  --secondary-foreground: var(--m-on-surface);
+  --muted: var(--m-surface-container);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--m-on-surface) 70%,
+    var(--m-primary) 5%
+  );
+  --accent: var(--m-primary-container);
+  --accent-foreground: var(--m-on-primary-container);
+  --destructive: oklch(0.65 0.2 25);
+  --m-state-success: oklch(0.62 0.12 150);
+  --m-state-warning: oklch(0.78 0.12 80);
+  --border: color-mix(in oklch, var(--m-outline) 40%, transparent);
+  --input: color-mix(in oklch, var(--m-outline) 50%, transparent);
+  --ring: color-mix(in oklch, var(--m-primary) 40%, var(--m-surface));
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-m-xs: 0.5rem;
+  --radius-m-sm: 0.75rem;
+  --radius-m-md: 1rem;
+  --radius-m-lg: 1.25rem;
+  --radius-m-xl: 1.5rem;
+
+  /* M3 设计令牌，供 `bg-m-primary` / `text-m-on-secondary` 等 + 任意组件直用 */
+  --color-m-surface: var(--m-surface);
+  --color-m-surface-tint: var(--m-surface-tint);
+  --color-m-on-surface: var(--m-on-surface);
+  --color-m-surface-container: var(--m-surface-container);
+  --color-m-surface-container-high: var(--m-surface-container-high);
+  --color-m-outline: var(--m-outline);
+  --color-m-primary: var(--m-primary);
+  --color-m-on-primary: var(--m-on-primary);
+  --color-m-primary-seed: var(--m-primary-seed);
+  --color-m-primary-container: var(--m-primary-container);
+  --color-m-on-primary-container: var(--m-on-primary-container);
+  --color-m-state-success: var(--m-state-success);
+  --color-m-state-warning: var(--m-state-warning);
+  --color-m-secondary: var(--m-secondary);
+  --color-m-on-secondary: var(--m-on-secondary);
+  --color-m-tertiary: var(--m-tertiary);
+  --color-m-on-tertiary: var(--m-on-tertiary);
+  --color-m-state-hover: var(--m-state-hover);
+  --color-m-state-focus: var(--m-state-focus);
+  --color-m-state-pressed: var(--m-state-pressed);
+
+  --shadow-m-0: 0 0 #0000;
+  --shadow-m-1: var(--m-shadow);
+  --shadow-m-2: var(--m-elevated);
+  --shadow-m-focus: var(--m-focus-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-m-surface-tint text-foreground antialiased;
+    font-family:
+      ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji",
+      "Segoe UI Emoji", sans-serif;
+  }
+}
+
+@utility m-state-on-primary {
+  @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-m-on-primary opacity-0 transition-opacity duration-200;
+  @apply group-hover:opacity-[0.08] group-active:opacity-[0.12] group-focus-visible:opacity-[0.12];
+}
+
+@utility m-state-on-surface {
+  @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-m-on-surface opacity-0 transition-opacity duration-200;
+  @apply group-hover:opacity-[0.08] group-active:opacity-[0.12] group-focus-visible:opacity-[0.12];
+}
+
+@utility m-state-on-error {
+  @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-white opacity-0 transition-opacity duration-200;
+  @apply group-hover:opacity-10 group-active:opacity-[0.12] group-focus-visible:opacity-[0.12];
+}
+
+@utility m-text-field-chrome {
+  @apply border-[1.5px] border-m-outline/80 bg-m-surface-container/70 relative overflow-hidden rounded-m-md p-0;
+  @apply transition-shadow duration-200;
+  @apply before:pointer-events-none before:absolute before:inset-0 before:rounded-m-md before:bg-m-on-surface before:opacity-0 before:transition-opacity before:duration-200;
+  @apply group-hover:before:opacity-[0.08];
+  @apply group-focus-within:border-m-primary/90 group-focus-within:shadow-m-focus;
+  @apply has-[:disabled]:bg-m-surface-container/40 has-[:disabled]:border-m-outline/50;
+}
+
+@utility m-field-label {
+  @apply text-sm font-medium text-m-on-surface/80 transition-colors duration-200;
+  @apply group-focus-within:text-m-primary;
+}
+
+@utility m-prominent-surface {
+  @apply bg-m-surface-container/60 border-m-outline/30;
+}
+
+@utility m-list-item-surface {
+  @apply relative overflow-hidden rounded-m-md;
+  @apply transition-colors duration-200;
+  @apply before:pointer-events-none before:absolute before:inset-0 before:rounded-m-md before:bg-m-on-surface before:opacity-0 before:transition-opacity before:duration-200;
+  @apply hover:before:opacity-[0.08] active:before:opacity-[0.1];
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m-primary/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background;
+}

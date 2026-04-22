@@ -1,0 +1,13 @@
+/**
+ * 与组件库同源的 design tokens，并同时 @source 库源码与本示例，以便使用任意 Tailwind 工具类。
+ * 在项目中覆盖 `--m-primary-seed` 即更换品牌主色；`--m-on-primary`、`--m-secondary` 等由核心 CSS 从主色派生。
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../../../src/styles/m-shadcn.core.css";
+
+@source "../../../src";
+@source "..";
+
+/* 示例：品牌主色（可改为你的 oklch / hex；辅色/容器/对比色会随之变化） */
+:root { --m-primary-seed: oklch(58.336% 0.2132 263.504); }

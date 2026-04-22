@@ -1,0 +1,10 @@
+/**
+ * 组件库预编译入口：Tailwind v4
+ * - m-shadcn.core.css：:root、@theme inline、m-* 工具类
+ * - @source：扫描 src/ 以生成 dist/m-shadcn.css
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./m-shadcn.core.css";
+
+@source "../";
